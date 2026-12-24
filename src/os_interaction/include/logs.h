@@ -4,6 +4,8 @@
 
 #include <ctime>
 
+#include <iomanip>
+
 #define Log(stream, level, category, message)                                                           \
     {                                                                                                   \
         auto t = std::time(nullptr);                                                                    \
