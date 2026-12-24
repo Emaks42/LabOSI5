@@ -1,41 +1,33 @@
 \section{Исходная программа}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Используемые include, c выбором под конкретную ОС},captionpos=b]{../src/os\_interaction/basic/defines.h}
+\lstinputlisting[language=C++,caption={Используемые include},captionpos=b]{../src/os\_interaction/include/defines.h}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Основной интерфейс взаимодействия с ОС, используемый в коде основной программы},captionpos=b]{../src/os\_interaction/basic/os.h}
+\lstinputlisting[language=C++,caption={Класс для взаимодействия с mutex},captionpos=b]{../src/os\_interaction/include/mutex.h}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Макросы для логирования},captionpos=b]{../src/os\_interaction/basic/logs.h}
+\lstinputlisting[language=C++,caption={Макросы для логирования},captionpos=b]{../src/os\_interaction/include/logs.h}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Реализация взаимодействия с ОС POSIX},captionpos=b]{../src/os\_interaction/POSIX/os.cpp}
+\lstinputlisting[language=C++,caption={Заголовочный файл для маршрутизации},captionpos=b]{../src/os\_interaction/include/routing.h}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Реализация взаимодействия с ОС Windows},captionpos=b]{../src/os\_interaction/Windows/os.cpp}
+\lstinputlisting[language=C++,caption={Заголовочный файл для вычислительного узла},captionpos=b]{../src/os\_interaction/include/child.h}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Основная программа со статической линковкой библиотеки},captionpos=b]{../src/main_direct_link.cpp}
+\lstinputlisting[language=C++,caption={Реализация routing.h},captionpos=b]{../src/os\_interaction/src/routing.cpp}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Основная программа с динамической линковкой библиотеки},captionpos=b]{../src/main_dynamic_link.cpp}
+\lstinputlisting[language=C++,caption={Реализация child.h},captionpos=b]{../src/os\_interaction/src/child.cpp}
 \end{center}
 
 \begin{center}
-\lstinputlisting[language=C++,caption={Заголовочный файл библиотеки},captionpos=b]{../src/lib.h}
-\end{center}
-
-\begin{center}
-\lstinputlisting[language=C++,caption={Первая библиотека},captionpos=b]{../src/lib1.cpp}
-\end{center}
-
-\begin{center}
-\lstinputlisting[language=C++,caption={Вторая библиотека},captionpos=b]{../src/lib2.cpp}
+\lstinputlisting[language=C++,caption={Основная программа управляющего узла},captionpos=b]{../src/main.cpp}
 \end{center}

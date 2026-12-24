@@ -1,38 +1,62 @@
 \section{Метод решения}
-В данной лабораторной работе создаются две динамические библиотеки, реализующие по-разному две функции. После чего они компилируются через Cmake. Данные библиотеки подключаются в процессе исполнения программы.
+В данной лабораторной работе создаётся один уравляющий узел, который хранит в себе все данные о вычислительной системе и может обращаться через сокеты к элементам системы. Остальные узлы системы являются обычными вычислительными узлами, на которых можно выполнять пересылку сообщений
+ связанным с ними узлам или исполнение команд из условия варианта. При каждой команде проводится проверка состояния узлов на пути, с проверкой того, что они ещё в строю.
 
 \section{Описание программы}
-Общий интерфейс взаимодействия с операционной системой описан в заголовочном файле src/os\_interaction/basic/os.h.
-При компиляции программы в ней выбирается та или иная реализация требуемых в работе функций, файлы с реализацией этих функций под разные системы находятся в папках src/os\_interaction/POSIX и src/os\_interaction/Windows
-Основной код программы находится в файлах main\_direct\_link.cpp, main\_dynamic\_link.cpp
-Библиотеки находятся в файлах lib1.cpp и lib2.cpp
+Есть несколько служебных заголовочных файлов: src/os\_interaction/include/defines.h и src/os\_interaction/include/logs.h, в них находятся логирование и подключение необходимых библиотек (ZeroMQ нет в контейнере разработки, она собиралась локально из исходников)
+Есть обёртка над pthread\_mutex : src/os\_interaction/include/mutex.h.
+Основной функционал находится в файлах src/os\_interaction/src/routing.cpp и src/os\_interaction/src/child.cpp, в них, соответственно описаны механизмы маршрутизации сообщений и код вычислительного узла.
+Код управляющего узла лежит в src/main.cpp
 
 \textit{Осонвные структуры}
 \begin{lstlisting}[language=C++]
-class Library {
-    void* lib;
+class PMutex {
 public:
-    Library(const std::string&);
-    void* load_function(const std::string&);
-    ~Library();
+    PMutex();
+    ~PMutex();
+    void lock();
+    void unlock();
+
+    PMutex(const PMutex&) = delete;
+    PMutex& operator=(const PMutex&) = delete;
+private:
+    pthread_mutex_t m_;
 };
 \end{lstlisting}
-Класс для удобной работы с динамической библиотекой.
+Класс для удобной работы с mutex, обспечивает RAII и защиту от копирования.
+
+\begin{lstlisting}[language=C++]
+class PLock {
+public:
+    explicit PLock(PMutex& m);
+    ~PLock();
+    PLock(const PLock&) = delete;
+    PLock& operator=(const PLock&) = delete;
+private:
+    PMutex& m_;
+};
+\end{lstlisting}
+Класс, позволяющий создавать зоны с закрытым mutex внутри {} ("безопасные критические зоны").
 
 \textit{Используемые системные вызовы}
 
-Windows:
-\begin{itemize}
-  \item LoadLibraryW - открытие динамической библиотеки (загрузка динамической библиотеки в память).
-  \item GetLastError - вывод последней ошибки при работе с динамическими библиотеками (в виде текста).
-  \item GetProcAddress - загрузка функции из библиотеки.
-  \item FreeLibrary - выгрузка динамической библиотеки из памяти.
-\end{itemize}
-
 POSIX:
 \begin{itemize}
-  \item dlopen - открытие динамической библиотеки (загрузка динамической библиотеки в память).
-  \item dlerror - вывод последней ошибки при работе с динамическими библиотеками (в виде текста).
-  \item dlsym - загрузка функции из библиотеки.
-  \item dlclose - выгрузка динамической библиотеки из памяти.
+  \item pipe - создание pipe (используется только для первичной проверки состояния вычислительного узла).
+  \item pthread\_create - создание потока в pthread.
+  \item pthread\_attr\_destroy - удаление аттрибутов потока.
+  \item pthread\_attr\_setdetachstate - установка detach потока (неазвисимость от исходного места вызова).
+  \item kill - удаление процесса
+\end{itemize}
+
+\textit{Используемые функции ZeroMQ}
+\begin{itemize}
+  \item zmq\_setsockopt - настройка опций сокета.
+  \item zmq\_ctx\_new - создание контекста.
+  \item zmq\_socket - создание сокета.
+  \item zmq\_bind - привязка сокета к порту и айпи (внешнему сокету LAN).
+  \item zmq\_recv - получение сообщения.
+  \item zmq\_send - отправка сообщения через сокет.
+  \item zmq\_close - закрытие сокета.
+  \item zmq\_ctx\_term - завершение работы контекста ZeroMQ.
 \end{itemize}
